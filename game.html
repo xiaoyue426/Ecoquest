@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoQuest - Interactive Mini Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Link external stylesheet -->
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+
+  <!-- Minimal top navigation bar (no site-wide nav, keeps back to home) -->
+  <header class="top-bar">
+    <a href="index.html" class="btn-pill btn-home">← Back to Home</a>
+
+    <div class="hud-center" id="game-hud" style="display: none;">
+      <span class="hud-badge score-badge" id="hud-score">Score: 0 / 10</span>
+      <span class="hud-badge timer-badge" id="hud-timer">⏱️ 45s</span>
+      <span class="hud-badge lives-badge" id="hud-lives">❤️❤️❤️</span>
+    </div>
+
+    <div class="top-right">
+      <button class="btn-pill btn-map" id="btn-back-map" style="display: none;" onclick="showScreen('screen-map')">🗺️ Map</button>
+      <button class="char-badge" id="current-char-badge" onclick="showScreen('screen-char')" title="Switch Character">
+        <img id="badge-avatar" src="images/girl.png" alt="Avatar" />
+        <span id="badge-name">Sprout Girl</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: CHARACTER SELECTION ==================== -->
+  <main id="screen-char" class="screen active">
+    <div class="panel-card">
+      <h1 class="title">Choose Your Eco Hero</h1>
+      <p class="subtitle">Select your character before starting the adventure!</p>
+
+      <div class="char-grid">
+        <div class="char-card selected" id="card-girl" onclick="selectCharacter('girl')">
+          <div class="avatar-frame">
+            <!-- Replace with your own female character illustration -->
+            <img src="images/girl.png" alt="Sprout Girl" />
+          </div>
+          <h3>Sprout Girl</h3>
+          <p>Forest Guardian</p>
+        </div>
+
+        <div class="char-card" id="card-boy" onclick="selectCharacter('boy')">
+          <div class="avatar-frame">
+            <!-- Replace with your own male character illustration -->
+            <img src="images/boy.png" alt="Sprout Boy" />
+          </div>
+          <h3>Sprout Boy</h3>
+          <p>Nature Explorer</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('screen-map')">Continue to Map →</button>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: RIVER STAGE MAP ==================== -->
+  <main id="screen-map" class="screen">
+    <div class="map-wrapper">
+      <div class="map-banner">Hover over a node to preview the stage!</div>
+
+      <!-- Stage 1: Riverbank Trash Drag & Sort (Upper River) -->
+      <button class="lily-node unlocked" style="left: 43%; top: 35%;" onclick="startLevel(1)">
+        <span class="node-num">1</span>
+        <span class="node-tooltip">🌿 Stage 1: Riverbank Cleanup</span>
+      </button>
+
+      <!-- Stage 2: Ocean Trash Catching (Upper-Mid River) -->
+      <button class="lily-node unlocked" style="left: 50%; top: 48%;" onclick="startLevel(2)">
+        <span class="node-num">2</span>
+        <span class="node-tooltip">🌊 Stage 2: Ocean Defender</span>
+      </button>
+
+      <!-- Stages 3-6: Coming Soon (Aligned along the river downstream) -->
+      <button class="lily-node locked" style="left: 53%; top: 62%;" onclick="shakeNode(this)">
+        <span class="node-num">3</span>
+        <span class="node-tooltip">🔒 Coming Soon</span>
+      </button>
+
+      <button class="lily-node locked" style="left: 56%; top: 78%;" onclick="shakeNode(this)">
+        <span class="node-num">4</span>
+        <span class="node-tooltip">🔒 Coming Soon</span>
+      </button>
+
+      <button class="lily-node locked" style="left: 60%; top: 92%;" onclick="shakeNode(this)">
+        <span class="node-num">5</span>
+        <span class="node-tooltip">🔒 Coming Soon</span>
+      </button>
+
+      <button class="lily-node locked" style="left: 70%; top: 95%;" onclick="shakeNode(this)">
+        <span class="node-num">6</span>
+        <span class="node-tooltip">🔒 Coming Soon</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 3: GAME 1 (RIVERBANK DRAG & SORT) ==================== -->
+  <main id="screen-game1" class="screen">
+    <div class="game1-stage">
+      <div class="instruction-pill">
+        Drag litter &amp; organic waste on the riverbank into the matching bin in the bottom-left!
+      </div>
+
+      <!-- Scattered trash spawn container -->
+      <div id="trash-scatter-area" class="trash-scatter-area"></div>
+
+      <!-- Floating feedback toast -->
+      <div id="g1-feedback" class="feedback-toast"></div>
+
+      <!-- Bottom-left: Two sorting bins -->
+      <div class="bins-corner">
+        <div class="bin-box bin-recycle" data-type="recycle">
+          <div class="bin-lid"></div>
+          <div class="bin-icon">♻️</div>
+          <div class="bin-title">Recyclable</div>
+          <div class="bin-sub">Plastic / Can / Paper</div>
+        </div>
+
+        <div class="bin-box bin-organic" data-type="organic">
+          <div class="bin-lid"></div>
+          <div class="bin-icon">🌱</div>
+          <div class="bin-title">Organic</div>
+          <div class="bin-sub">Peel / Core / Leaf</div>
+        </div>
+      </div>
+
+      <!-- Bottom-right: Selected character standing and cheering -->
+      <div class="g1-character-stand">
+        <div class="speech-bubble" id="g1-speech">Let's keep the river clean!</div>
+        <img id="g1-hero-img" src="images/girl.png" alt="Hero Standing" />
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 4: GAME 2 (OCEAN TRASH CATCH & DODGE) ==================== -->
+  <main id="screen-game2" class="screen">
+    <div class="game2-stage" id="game2-stage">
+      <div class="instruction-pill">
+        Move mouse or press ⬅️ ➡️ to catch ocean trash! Avoid sea animals!
+      </div>
+
+      <!-- Falling items layer -->
+      <div id="ocean-items-layer"></div>
+
+      <!-- Bottom player character sprite -->
+      <div id="ocean-player" class="ocean-player">
+        <img id="g2-hero-img" src="images/girl.png" alt="Player Character" />
+        <div class="catch-net">🧺</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== COMMON RESULT MODAL ==================== -->
+  <div class="modal-overlay" id="result-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-emoji" id="modal-emoji">🎉</div>
+      <h2 id="modal-title">Stage Cleared!</h2>
+      <p class="modal-desc" id="modal-desc">Awesome job protecting nature!</p>
+      <div class="eco-tip-box" id="modal-tip">
+        💡 Eco Fact: Recycling one aluminum can saves enough energy to run a TV for 3 hours!
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-retry">Play Again</button>
+        <button class="btn-secondary" onclick="closeModalToMap()">Back to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== GLOBAL STATE & CONFIG ====================
+    const CHARACTERS = {
+      girl: { name: 'Sprout Girl', img: 'images/girl.png' },
+      boy:  { name: 'Sprout Boy',  img: 'images/boy.png' }
+    };
+
+    const TRASH_POOL = [
+      { emoji: '🧴', name: 'Plastic Bottle', type: 'recycle' },
+      { emoji: '🥫', name: 'Soda Can',       type: 'recycle' },
+      { emoji: '📰', name: 'Old Newspaper',  type: 'recycle' },
+      { emoji: '📦', name: 'Cardboard Box',  type: 'recycle' },
+      { emoji: '🥛', name: 'Milk Carton',    type: 'recycle' },
+      { emoji: '🍌', name: 'Banana Peel',    type: 'organic' },
+      { emoji: '🍎', name: 'Apple Core',     type: 'organic' },
+      { emoji: '🍂', name: 'Dry Leaves',     type: 'organic' },
+      { emoji: '🍉', name: 'Melon Rind',     type: 'organic' },
+      { emoji: '🥕', name: 'Carrot Top',     type: 'organic' }
+    ];
+
+    const OCEAN_TRASH = ['🧴', '🛍️', '🥫', '🥤', '🕸️'];
+    const SEA_CREATURES = ['🐠', '🐢', '🪼', '🐙', '🦀'];
+
+    let selectedChar = 'girl';
+    let currentStage = 0;
+    let score = 0;
+    let lives = 3;
+    let timeLeft = 45;
+    let timerInterval = null;
+    let spawnInterval = null;
+    let animFrameId = null;
+
+    // ==================== SCREEN NAVIGATION & CHARACTER SELECTION ====================
+    function selectCharacter(charKey) {
+      selectedChar = charKey;
+      document.getElementById('card-girl').classList.toggle('selected', charKey === 'girl');
+      document.getElementById('card-boy').classList.toggle('selected', charKey === 'boy');
+
+      const data = CHARACTERS[charKey];
+      document.getElementById('badge-avatar').src = data.img;
+      document.getElementById('badge-name').textContent = data.name;
+      document.getElementById('g1-hero-img').src = data.img;
+      document.getElementById('g2-hero-img').src = data.img;
+    }
+
+    function showScreen(screenId) {
+      stopAllLoops();
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      const isGame = (screenId === 'screen-game1' || screenId === 'screen-game2');
+      document.getElementById('game-hud').style.display = isGame ? 'flex' : 'none';
+      document.getElementById('btn-back-map').style.display = isGame ? 'inline-flex' : 'none';
+    }
+
+    function shakeNode(btn) {
+      btn.classList.remove('shake');
+      void btn.offsetWidth;
+      btn.classList.add('shake');
+    }
+
+    function stopAllLoops() {
+      clearInterval(timerInterval);
+      clearInterval(spawnInterval);
+      cancelAnimationFrame(animFrameId);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = `Score: ${score} / 10`;
+      document.getElementById('hud-timer').textContent = `⏱️ ${timeLeft}s`;
+      document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+    }
+
+    function startTimer(durationSec) {
+      timeLeft = durationSec;
+      updateHUD();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateHUD();
+        if (timeLeft <= 0) {
+          endGame(false, "Time's Up!", "You ran out of time. Try sorting a little faster!");
+        }
+      }, 1000);
+    }
+
+    function startLevel(levelNum) {
+      currentStage = levelNum;
+      score = 0;
+      lives = 3;
+      document.getElementById('result-modal').style.display = 'none';
+
+      if (levelNum === 1) {
+        showScreen('screen-game1');
+        initGame1();
+      } else if (levelNum === 2) {
+        showScreen('screen-game2');
+        initGame2();
+      }
+    }
+
+    // ==================== GAME 1: RIVERBANK DRAG & SORT ====================
+    function initGame1() {
+      const area = document.getElementById('trash-scatter-area');
+      area.innerHTML = '';
+      document.getElementById('g1-speech').textContent = "Drag trash to the left bins!";
+      startTimer(45);
+
+      // Shuffle and spawn 10 trash items across the grass field
+      const items = [...TRASH_POOL].sort(() => Math.random() - 0.5);
+      // Preset 10 safe coordinates on the meadow/riverbank (avoiding bottom-left bins and bottom-right character)
+      const spots = [
+        { left: '22%', top: '36%' }, { left: '36%', top: '32%' },
+        { left: '52%', top: '35%' }, { left: '68%', top: '33%' },
+        { left: '28%', top: '52%' }, { left: '44%', top: '48%' },
+        { left: '60%', top: '52%' }, { left: '72%', top: '48%' },
+        { left: '40%', top: '66%' }, { left: '56%', top: '65%' }
+      ];
+
+      items.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'scatter-item';
+        el.draggable = true;
+        el.dataset.type = item.type;
+        el.dataset.name = item.name;
+        el.style.left = spots[idx].left;
+        el.style.top = spots[idx].top;
+        el.innerHTML = `<span class="item-emoji">${item.emoji}</span><span class="item-label">${item.name}</span>`;
+
+        // Desktop HTML5 drag events
+        el.addEventListener('dragstart', (e) => {
+          el.classList.add('dragging');
+          e.dataTransfer.setData('text/plain', idx.toString());
+        });
+        el.addEventListener('dragend', () => el.classList.remove('dragging'));
+
+        // Touch/pointer drag support
+        enablePointerDrag(el);
+        area.appendChild(el);
+      });
+
+      // Bind drop events to the bottom-left bins
+      document.querySelectorAll('.bin-box').forEach(bin => {
+        bin.ondragover = (e) => {
+          e.preventDefault();
+          bin.classList.add('drag-over');
+        };
+        bin.ondragleave = () => bin.classList.remove('drag-over');
+        bin.ondrop = (e) => {
+          e.preventDefault();
+          bin.classList.remove('drag-over');
+          const draggingEl = document.querySelector('.scatter-item.dragging');
+          if (draggingEl) {
+            handleBinDrop(draggingEl, bin);
+          }
+        };
+      });
+    }
+
+    function enablePointerDrag(el) {
+      let startX, startY, origLeft, origTop, isDragging = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && el.draggable) return; // Use native HTML5 drag for mouse
+        isDragging = true;
+        el.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = el.offsetLeft;
+        origTop = el.offsetTop;
+        el.classList.add('dragging');
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        el.style.left = (origLeft + e.clientX - startX) + 'px';
+        el.style.top = (origTop + e.clientY - startY) + 'px';
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.classList.remove('dragging');
+        const bins = document.querySelectorAll('.bin-box');
+        let droppedBin = null;
+        bins.forEach(bin => {
+          const r = bin.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            droppedBin = bin;
+          }
+        });
+        if (droppedBin) {
+          handleBinDrop(el, droppedBin);
+        } else {
+          el.style.left = origLeft + 'px';
+          el.style.top = origTop + 'px';
+        }
+      });
+    }
+
+    function handleBinDrop(itemEl, binEl) {
+      const itemType = itemEl.dataset.type;
+      const binType = binEl.dataset.type;
+
+      if (itemType === binType) {
+        // Correct sort
+        itemEl.remove();
+        score++;
+        updateHUD();
+        showG1Feedback('✅ +1 Great Sort!', '#2E7D32');
+        document.getElementById('g1-speech').textContent = "Awesome! Keep going!";
+        binEl.classList.add('bin-pop');
+        setTimeout(() => binEl.classList.remove('bin-pop'), 300);
+
+        if (score >= 10) {
+          endGame(true, "Riverbank Saved!", "You sorted all 10 items before time ran out!");
+        }
+      } else {
+        // Wrong bin: deduct 1 life
+        lives--;
+        updateHUD();
+        showG1Feedback(`❌ Wrong bin! (${lives} tries left)`, '#D32F2F');
+        document.getElementById('g1-speech').textContent = "Oops! Check the bin label!";
+        binEl.classList.add('shake');
+        setTimeout(() => binEl.classList.remove('shake'), 400);
+
+        if (lives <= 0) {
+          endGame(false, "Out of Chances!", "You used all 3 mistakes. Pay attention to Recyclable vs Organic!");
+        }
+      }
+    }
+
+    function showG1Feedback(text, color) {
+      const toast = document.getElementById('g1-feedback');
+      toast.textContent = text;
+      toast.style.backgroundColor = color;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 1100);
+    }
+
+    // ==================== GAME 2: OCEAN TRASH CATCH & DODGE ====================
+    let playerXPercent = 50;
+    let fallingItems = [];
+
+    function initGame2() {
+      const layer = document.getElementById('ocean-items-layer');
+      const stage = document.getElementById('game2-stage');
+      const player = document.getElementById('ocean-player');
+      layer.innerHTML = '';
+      fallingItems = [];
+      playerXPercent = 50;
+      player.style.left = '50%';
+      startTimer(45);
+
+      // Control character via mouse movement
+      stage.onmousemove = (e) => {
+        const rect = stage.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 100;
+        playerXPercent = Math.max(8, Math.min(92, relX));
+        player.style.left = playerXPercent + '%';
+      };
+
+      // Control character via Left/Right arrow keys or A/D
+      window.onkeydown = (e) => {
+        if (currentStage !== 2) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a') {
+          playerXPercent = Math.max(8, playerXPercent - 5);
+          player.style.left = playerXPercent + '%';
+        } else if (e.key === 'ArrowRight' || e.key === 'd') {
+          playerXPercent = Math.min(92, playerXPercent + 5);
+          player.style.left = playerXPercent + '%';
+        }
+      };
+
+      // Spawn a falling item every 900ms
+      spawnInterval = setInterval(() => {
+        const isTrash = Math.random() < 0.65;
+        const emoji = isTrash
+          ? OCEAN_TRASH[Math.floor(Math.random() * OCEAN_TRASH.length)]
+          : SEA_CREATURES[Math.floor(Math.random() * SEA_CREATURES.length)];
+
+        const el = document.createElement('div');
+        el.className = 'falling-item';
+        el.textContent = emoji;
+        const x = 10 + Math.random() * 80;
+        el.style.left = x + '%';
+        el.style.top = '-50px';
+        layer.appendChild(el);
+
+        fallingItems.push({
+          el,
+          x,
+          y: -50,
+          speed: 2.6 + Math.random() * 1.8,
+          isTrash
+        });
+      }, 900);
+
+      // Main animation and collision detection loop
+      function game2Loop() {
+        const stageHeight = stage.clientHeight;
+        const playerRect = player.getBoundingClientRect();
+
+        for (let i = fallingItems.length - 1; i >= 0; i--) {
+          const obj = fallingItems[i];
+          obj.y += obj.speed;
+          obj.el.style.top = obj.y + 'px';
+
+          const objRect = obj.el.getBoundingClientRect();
+          const hit = !(
+            objRect.right < playerRect.left + 15 ||
+            objRect.left > playerRect.right - 15 ||
+            objRect.bottom < playerRect.top + 15 ||
+            objRect.top > playerRect.bottom - 10
+          );
+
+          if (hit) {
+            obj.el.remove();
+            fallingItems.splice(i, 1);
+
+            if (obj.isTrash) {
+              score++;
+              updateHUD();
+              if (score >= 10) {
+                endGame(true, "Ocean Cleaned!", "You collected 10 pieces of ocean litter and kept marine life safe!");
+                return;
+              }
+            } else {
+              lives--;
+              updateHUD();
+              player.classList.add('shake');
+              setTimeout(() => player.classList.remove('shake'), 350);
+              if (lives <= 0) {
+                endGame(false, "Protect Sea Life!", "You bumped into sea creatures 3 times. Only catch the trash!");
+                return;
+              }
+            }
+          } else if (obj.y > stageHeight + 40) {
+            obj.el.remove();
+            fallingItems.splice(i, 1);
+          }
+        }
+        animFrameId = requestAnimationFrame(game2Loop);
+      }
+
+      animFrameId = requestAnimationFrame(game2Loop);
+    }
+
+    // ==================== GAME OVER & VICTORY MODAL ====================
+    function endGame(isWin, title, desc) {
+      stopAllLoops();
+      const tips = [
+        "💡 Eco Fact: Plastic bottles can take up to 450 years to break down in nature!",
+        "💡 Eco Fact: Composting fruit peels turns waste into rich soil for trees and flowers!"
+      ];
+      document.getElementById('modal-emoji').textContent = isWin ? '🏆' : '⏰';
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-tip').textContent = tips[currentStage - 1] || tips[0];
+      document.getElementById('btn-retry').onclick = () => startLevel(currentStage);
+      document.getElementById('result-modal').style.display = 'flex';
+    }
+
+    function closeModalToMap() {
+      document.getElementById('result-modal').style.display = 'none';
+      showScreen('screen-map');
+    }
+  </script>
+</body>
+</html>
