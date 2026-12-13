@@ -12,28 +12,34 @@
 </head>
 <body>
 
-  <!-- Minimal top navigation bar -->
+<!-- Minimal top navigation bar -->
 <header class="top-bar">
-    <a href="https://ecoquest-16e686-4c1973a0a1bd9a75fcb5e10.webflow.io/"
+    <a href="YOUR_WEBSITE_LINK_HERE" 
        class="btn-pill btn-home">
         ← Back to Home
     </a>
-</header>
 
     <div class="hud-center" id="game-hud" style="display: none;">
-      <span class="hud-badge score-badge" id="hud-score">Score: 0 / 10</span>
-      <span class="hud-badge timer-badge" id="hud-timer">⏱️ 45s</span>
-      <span class="hud-badge lives-badge" id="hud-lives">❤️❤️❤️</span>
+        <span class="hud-badge score-badge" id="hud-score">Score: 0 / 10</span>
+        <span class="hud-badge timer-badge" id="hud-timer">⏱️ 45s</span>
+        <span class="hud-badge lives-badge" id="hud-lives">❤️❤️❤️</span>
     </div>
 
     <div class="top-right">
-      <button class="btn-pill btn-map" id="btn-back-map" style="display: none;" onclick="showScreen('screen-map')">🗺️ Map</button>
-      <button class="char-badge" id="current-char-badge" onclick="showScreen('screen-char')" title="Switch Character">
-        <img id="badge-avatar" src="images/girl.png" alt="Avatar" />
-        <span id="badge-name">Sprout Girl</span>
-      </button>
+        <button class="btn-pill btn-map" id="btn-back-map"
+            style="display: none;"
+            onclick="showScreen('screen-map')">
+            🗺️ Map
+        </button>
+
+        <button class="char-badge" id="current-char-badge"
+            onclick="showScreen('screen-char')"
+            title="Switch Character">
+            <img id="badge-avatar" src="images/girl.png" alt="Avatar" />
+            <span id="badge-name">Sprout Girl</span>
+        </button>
     </div>
-  </header>
+</header>
 
   <!-- ==================== SCREEN 1: CHARACTER SELECTION ==================== -->
   <main id="screen-char" class="screen active">
