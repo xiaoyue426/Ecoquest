@@ -112,29 +112,32 @@ body {
   color: var(--dark-text);
   border: none;
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 14px 26px;
   font-family: inherit;
-  font-weight: 800;
+  font-size: 1.1rem;
+  font-weight: 900;
   cursor: pointer;
 }
 
+/* Character Button */
 .char-badge {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   background: #E8F5E9;
   border: 2px solid var(--nature-green);
   border-radius: 999px;
-  padding: 4px 14px 4px 6px;
+  padding: 8px 20px 8px 10px;
   font-family: inherit;
-  font-weight: 800;
+  font-size: 1.1rem;
+  font-weight: 900;
   color: var(--dark-text);
   cursor: pointer;
 }
 
 .char-badge img {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
